@@ -686,3 +686,25 @@ body.sy-map-full { overflow: hidden; }
   .brand img { width: 30px; height: 30px; flex: none; }
 }
 @media (max-width: 600px) { .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; } .stat { padding: 16px; } .stat .v { font-size: 1.6rem; } }
+
+/* ═════════ Custom scroll bar: slim teal-gradient thumb, transparent track, light & dark ═════════ */
+:root { --sb-thumb: linear-gradient(180deg, #14b8a6, #0d7a6f); --sb-thumb-hover: linear-gradient(180deg, #2fd3b6, #0b6e64); --sb-solid: #0f9a8c; --sb-track: transparent; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --sb-thumb: linear-gradient(180deg, #2dd4bf, #0f766e); --sb-thumb-hover: linear-gradient(180deg, #5eead4, #14b8a6); --sb-solid: #14b8a6; } }
+:root[data-theme="dark"] { --sb-thumb: linear-gradient(180deg, #2dd4bf, #0f766e); --sb-thumb-hover: linear-gradient(180deg, #5eead4, #14b8a6); --sb-solid: #14b8a6; }
+/* Chrome, Edge, Safari, Opera: full styling (gradient, rounded, hover). */
+::-webkit-scrollbar { width: 12px; height: 12px; }
+::-webkit-scrollbar-track { background: var(--sb-track); }
+::-webkit-scrollbar-thumb { background: var(--sb-thumb); border-radius: 999px; border: 3px solid transparent; background-clip: padding-box; min-height: 48px; }
+::-webkit-scrollbar-thumb:hover { background: var(--sb-thumb-hover); background-clip: padding-box; border-width: 2px; }
+::-webkit-scrollbar-thumb:active { border-width: 1px; }
+::-webkit-scrollbar-corner { background: transparent; }
+/* Inner scroll areas (tables, lists, menus): thinner */
+.table-wrap::-webkit-scrollbar, .test-pick::-webkit-scrollbar, .sy-stylemenu::-webkit-scrollbar, pre::-webkit-scrollbar, .sidenav::-webkit-scrollbar { width: 8px; height: 8px; }
+/* Firefox (no gradient support): matching solid colours. Only where ::-webkit-scrollbar isn't supported,
+   because setting scrollbar-color in Chromium would switch off the gradient styling above. */
+@supports not selector(::-webkit-scrollbar) {
+  html, .table-wrap, .test-pick, .sidenav, pre { scrollbar-width: thin; scrollbar-color: var(--sb-solid) transparent; }
+}
+/* Places that intentionally hide their scroll bar stay hidden */
+.tabs::-webkit-scrollbar, .lp-marquee::-webkit-scrollbar { display: none; }
+@media (max-width: 800px) { .sidenav::-webkit-scrollbar { display: none; } }
