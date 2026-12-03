@@ -1,6 +1,7 @@
 // Sehatyab front-end core: tiny router, API client, i18n, state, rendering helpers.
 // Views are loaded on demand (dynamic import) so each screen only downloads what it needs.
 import { t, setLang, getLang } from './i18n.js';
+import { applyTheme, toggleTheme, themeIcon } from './theme.js';
 import './tilt.js';
 
 // ───────── Safe HTML templating ─────────
@@ -298,31 +299,49 @@ const ROUTES = {
   care: () => import('./views/care.js'),
   geo: () => import('./views/geo.js'),
   card: () => import('./views/care.js'),
+  welcome: () => import('./views/landing.js'),
   rx: () => import('./views/care.js'),
   'rx-check': () => import('./views/care.js'),
 };
 let cleanup = null;
+let navSeq = 0;
 async function route() {
+  const seq = ++navSeq;
   const [pathPart] = location.hash.replace(/^#\/?/, '').split('?');
   const parts = pathPart.split('/').filter(Boolean);
-  const loader = ROUTES[parts[0] || ''];
-  // Fresh <main> per navigation so no listeners leak between screens.
-  const old = document.getElementById('view');
-  const view = old.cloneNode(false);
-  old.replaceWith(view);
-  if (cleanup) { try { cleanup(); } catch { /* ignore */ } cleanup = null; }
-  renderChrome();
-  if (!loader) { view.innerHTML = fmt(html`<div class="card"><h1>${t('not_found')}</h1><a href="#/">${t('nav_home')}</a></div>`); return; }
-  view.innerHTML = fmt(loading());
-  try {
-    const mod = await loader();
-    const out = await mod.default({ view, parts, params: query() });
-    if (typeof out === 'function') cleanup = out;
-  } catch (e) {
-    view.innerHTML = fmt(html`<div class="notice notice-danger">${e.message || e}</div>`);
-  }
-  view.focus({ preventScroll: true });
-  window.scrollTo(0, 0);
+  // Signed-out visitors get the landing page as home; #/welcome shows it to everyone.
+  const loader = !parts[0] && !state.user ? ROUTES.welcome : ROUTES[parts[0] || ''];
+  // Load the screen's code first, while the old screen is still showing.
+  let mod = null, loadErr = null;
+  try { mod = loader ? await loader() : null; } catch (e) { loadErr = e; }
+  if (seq !== navSeq) return; // a newer navigation started meanwhile
+
+  const swap = async () => {
+    // Fresh <main> per navigation so no listeners leak between screens.
+    const old = document.getElementById('view');
+    const view = old.cloneNode(false);
+    old.replaceWith(view);
+    if (cleanup) { try { cleanup(); } catch { /* ignore */ } cleanup = null; }
+    renderChrome();
+    window.scrollTo(0, 0);
+    if (!loader) { view.innerHTML = fmt(html`<div class="card"><h1>${t('not_found')}</h1><a href="#/">${t('nav_home')}</a></div>`); return; }
+    if (loadErr) { view.innerHTML = fmt(html`<div class="notice notice-danger">${loadErr.message || loadErr}</div>`); return; }
+    view.innerHTML = fmt(loading());
+    const run = (async () => {
+      try {
+        const out = await mod.default({ view, parts, params: query() });
+        if (typeof out === 'function') { if (seq === navSeq) cleanup = out; else out(); }
+      } catch (e) { view.innerHTML = fmt(html`<div class="notice notice-danger">${e.message || e}</div>`); }
+      view.focus({ preventScroll: true });
+    })();
+    // Let the morph wait briefly for the new content, but never hold the page hostage to a slow API.
+    await Promise.race([run, new Promise((r) => setTimeout(r, 450))]);
+  };
+  // Morphing page transition (View Transitions API) where supported; plain swap otherwise.
+  const motionOk = !state.lowData && !matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (document.startViewTransition && motionOk && route.ran) await document.startViewTransition(swap).updateCallbackDone.catch(() => {});
+  else await swap();
+  route.ran = true;
 }
 export function render(view, content) { view.innerHTML = fmt(content); }
 
@@ -351,6 +370,12 @@ document.getElementById('lang-toggle').addEventListener('click', () => {
   if (state.user) api('/auth/me', { method: 'PATCH', body: { lang: next } }).then((r) => updateUser(r.user)).catch(() => {});
   route();
 });
+applyTheme();
+const themeBtn = document.getElementById('theme-toggle');
+themeBtn.textContent = themeIcon();
+themeBtn.addEventListener('click', () => toggleTheme());
+document.addEventListener('themechange', () => { themeBtn.textContent = themeIcon(); document.querySelectorAll('[data-theme-toggle]').forEach((b) => { b.textContent = themeIcon(); }); });
+matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', () => applyTheme());
 document.getElementById('lowdata-toggle').addEventListener('click', () => {
   state.lowData = !state.lowData; store.set('sy.lowData', state.lowData);
   toast(state.lowData ? t('low_data_on') : t('low_data_off'));

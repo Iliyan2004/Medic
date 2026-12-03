@@ -325,3 +325,11 @@ Map tiles (OpenStreetMap) and routing (public OSRM) are real but rate-limited. S
 - Every route validates input with `validate()` and logs patient-data access with `audit.log(...)`.
 - Add a test in `test/api.test.js` for every new business rule.
 - Demo data is fictional. Keep "(Demo)" in names. Don't present real organisations as partners.
+
+## 8f. Landing page + light/dark mode — session 6
+
+- **Landing** (`public/js/views/landing.js`, `public/css/landing.css`, loaded only there): signed-out home, and `#/welcome` for everyone. Editorial layout after the Heali reference in Sehatyab colours: glass pill nav with a morphing indicator, notched stat card, word-by-word headline, marquee, bento services, promo trio, scrolling phone wall of **real app screens**, tablet provider mock, live stats from `/api/geo/access`, emergency band, footer with credits.
+- **Photos:** Pexels (free licence), stored as WebP in `public/img/landing/` (~260 KB in total). Mockups are real screenshots of the app (regenerate after big UI changes).
+- **Light/dark:** `public/js/theme.js` + `theme-boot.js` (no flash before paint); `html[data-theme]` mirrors the system dark tokens in both stylesheets; toggles in the landing nav and the app top bar; maps follow the theme.
+- **Morphing transitions:** View Transitions API on route changes and theme switches; the logo glides between landing and app.
+- **Fixed:** the mobile grid let wide tab bars stretch pages past the screen (`minmax(0,1fr)`); the "runs out in 0 days" wording.

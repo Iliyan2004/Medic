@@ -46,7 +46,7 @@ async function today(view) {
   render(view, html`${TABS()}${whoBanner()}
     <div class="page-head"><div><h1>Today</h1><p class="muted">${new Date().toLocaleDateString('en-PK', { weekday: 'long', day: 'numeric', month: 'long' })}</p></div>
       <a class="btn" href="#/card">🆘 Emergency card</a></div>
-    ${refills.map((s) => html`<div class="notice notice-warn row between"><span>💊 <b>${s.name}</b> runs out in ${s.days_left} day${s.days_left === 1 ? '' : 's'}.</span>
+    ${refills.map((s) => html`<div class="notice notice-warn row between"><span>💊 <b>${s.name}</b> ${s.days_left <= 0 ? 'has run out — reorder now.' : s.days_left === 1 ? 'runs out tomorrow.' : `runs out in ${s.days_left} days.`}</span>
       <span class="row">${s.product_id ? html`<button class="btn btn-sm btn-primary" data-action="refill" data-pid="${s.product_id}">Reorder</button>` : ''}
       <button class="btn btn-sm" data-action="refilled" data-id="${s.id}">I’ve refilled</button></span></div>`)}
     ${list.length ? html`<div class="card">${doseRows(list)}</div>` : html`<div class="card"><h2>No medicines yet</h2>

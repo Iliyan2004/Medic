@@ -189,6 +189,15 @@ const P = {
   'Covered': 'سہولت موجود', '24/7 ER only': 'صرف 24 گھنٹے ایمرجنسی', 'Verified only': 'صرف تصدیق شدہ', 'Essential medicines available': 'ضروری دوائیں دستیاب',
   'Essential medicines in stock at licensed pharmacies, by city.': 'لائسنس یافتہ فارمیسیوں میں ضروری دواؤں کا ذخیرہ، شہر کے لحاظ سے۔',
   '📊 Weekly disease report': '📊 ہفتہ وار بیماری رپورٹ', 'Submit report': 'رپورٹ جمع کریں', 'Disease, access & medicines': 'بیماری، رسائی اور دوائیں',
+  // Landing page
+  'Services': 'سروسز', 'The app': 'ایپ', 'Providers': 'فراہم کنندگان', 'Open app': 'ایپ کھولیں', 'Ambulance': 'ایمبولینس', '🚑 Ambulance': '🚑 ایمبولینس',
+  'Why Sehatyab': 'صحت یاب کیوں', 'About us': 'ہمارے بارے میں', 'Simpler, more connected care.': 'آسان اور جڑی ہوئی دیکھ بھال۔',
+  'Medicines, ambulances, insurance and your family’s records. Simple, secure, in Urdu and English.': 'دوائیں، ایمبولینس، انشورنس اور آپ کے خاندان کا ریکارڈ۔ آسان، محفوظ، اردو اور انگریزی میں۔',
+  'Licensed pharmacies': 'لائسنس یافتہ فارمیسیاں', 'Encrypted records': 'محفوظ ریکارڈ', 'Works on 3G': '3G پر بھی چلتا ہے',
+  'Medicines you can trust': 'قابلِ بھروسہ دوائیں', 'Reminders & refills': 'یاد دہانی اور ری فل', 'Ambulance, fast': 'فوری ایمبولینس', 'Explore': 'دیکھیں',
+  'Healthier today, stronger tomorrow.': 'آج صحت مند، کل مضبوط۔', 'Our promise': 'ہمارا وعدہ', 'Create free account': 'مفت اکاؤنٹ بنائیں', 'Staff sign in': 'عملہ سائن اِن',
+  'Emergency? Don’t wait.': 'ایمرجنسی؟ انتظار نہ کریں۔', '🚑 Request ambulance': '🚑 ایمبولینس بلائیں', 'Get started free': 'مفت شروع کریں', 'Find a hospital': 'ہسپتال تلاش کریں',
+  'Care': 'دیکھ بھال', 'Support': 'مدد', 'Trust': 'اعتماد', 'Ambulance on the way': 'ایمبولینس راستے میں ہے', 'Genuine medicine': 'اصلی دوا', 'DRAP barcode checked': 'ڈریپ بارکوڈ چیک شدہ',
   // Account & this phone
   'Care preferences': 'دیکھ بھال کی ترجیحات', 'Emergency contact name': 'ایمرجنسی رابطے کا نام', 'Emergency contact mobile': 'ایمرجنسی رابطے کا موبائل',
   'Tell me about free health camps in my city': 'میرے شہر میں مفت ہیلتھ کیمپ کی اطلاع دیں', 'Last blood donation': 'آخری بار خون کا عطیہ',

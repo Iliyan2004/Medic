@@ -22,7 +22,8 @@ async function config() {
   return cfg;
 }
 
-const dark = () => matchMedia('(prefers-color-scheme: dark)').matches;
+// Honours the manual light/dark choice (html[data-theme]) before the device setting.
+const dark = () => (document.documentElement.dataset.theme ? document.documentElement.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches);
 
 export async function makeMap(el, center = [30.3753, 69.3451], zoom = 5) {
   const [L, { mapboxToken }] = await Promise.all([loadLeaflet(), config()]);
