@@ -343,7 +343,43 @@ async function route() {
   else await swap();
   route.ran = true;
 }
-export function render(view, content) { view.innerHTML = fmt(content); }
+export function render(view, content) { view.innerHTML = fmt(content); requestAnimationFrame(() => enhance(view)); }
+
+// ───────── Screen enhancer (skin v2): section eyebrow, sliding tab indicator, safe scroll reveal ─────────
+const SECTION = { '': 'nav_home', pharmacy: 'nav_pharmacy', care: 'nav_care', insurance: 'nav_insurance', support: 'nav_support', map: 'nav_map', geo: 'nav_geo',
+  community: 'nav_community', emergency: 'nav_emergency', records: 'nav_records', energy: 'nav_energy', privacy: 'nav_privacy', work: 'workspace', account: 'sign_in' };
+function enhance(view) {
+  if (!view?.isConnected || document.body.classList.contains('lp-on')) return;
+  const sec = location.hash.replace(/^#\/?/, '').split(/[/?]/)[0];
+  // 1 · Eyebrow above the page title (once)
+  const h1 = view.querySelector('h1');
+  if (h1 && !view.querySelector('.eyebrow-auto') && SECTION[sec] && sec !== 'account') {
+    const eb = document.createElement('div'); eb.className = 'eyebrow-auto'; eb.textContent = t(SECTION[sec]);
+    h1.before(eb);
+  }
+  // 2 · Sliding indicator behind the active tab
+  for (const tabsEl of view.querySelectorAll('.tabs')) {
+    let ind = tabsEl.querySelector('.tab-ind');
+    if (!ind) { ind = document.createElement('span'); ind.className = 'tab-ind'; ind.setAttribute('aria-hidden', 'true'); tabsEl.prepend(ind); }
+    const cur = tabsEl.querySelector('a[aria-current="page"]');
+    if (!cur) { ind.style.width = '0'; continue; }
+    ind.style.width = `${cur.offsetWidth}px`; ind.style.transform = `translateX(${cur.offsetLeft - 5}px)`;
+    tabsEl.classList.add('ind-ready');
+    if (cur.offsetLeft + cur.offsetWidth > tabsEl.clientWidth + tabsEl.scrollLeft) tabsEl.scrollLeft = cur.offsetLeft - 20; // keep it visible on phones
+  }
+  // 3 · Panels rise into view (transform-led; fail-safe reveals everything after 1.6 s)
+  if (state.lowData || matchMedia('(prefers-reduced-motion: reduce)').matches || !('IntersectionObserver' in window)) return;
+  const items = [...view.querySelectorAll('.card, details.more, .stat')].filter((el) => !el.classList.contains('rv-in'));
+  if (!items.length) return;
+  const vh = innerHeight;
+  const below = items.filter((el) => el.getBoundingClientRect().top > vh * 0.92); // only animate what starts off-screen
+  if (!below.length) return;
+  below.forEach((el) => el.classList.add('rv-wait')); // only these start hidden; anything added later is never affected
+  const io = new IntersectionObserver((ents) => { for (const e of ents) if (e.isIntersecting) { e.target.classList.add('rv-in'); io.unobserve(e.target); } }, { rootMargin: '0px 0px -6% 0px' });
+  below.forEach((el) => io.observe(el));
+  setTimeout(() => { below.forEach((el) => el.classList.add('rv-in')); io.disconnect(); }, 1600);
+}
+addEventListener('resize', () => { const v = document.getElementById('view'); if (v) enhance(v); }, { passive: true });
 
 // Polling that slows when the tab is hidden (saves battery & data).
 export function poll(fn, ms) {

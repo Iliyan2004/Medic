@@ -333,3 +333,10 @@ Map tiles (OpenStreetMap) and routing (public OSRM) are real but rate-limited. S
 - **Light/dark:** `public/js/theme.js` + `theme-boot.js` (no flash before paint); `html[data-theme]` mirrors the system dark tokens in both stylesheets; toggles in the landing nav and the app top bar; maps follow the theme.
 - **Morphing transitions:** View Transitions API on route changes and theme switches; the logo glides between landing and app.
 - **Fixed:** the mobile grid let wide tab bars stretch pages past the screen (`minmax(0,1fr)`); the "runs out in 0 days" wording.
+
+## 8g. App-wide redesign + maps v2 — session 7
+
+- **Skin v2** (end of `public/css/app.css`): the landing page's language on every screen. Tight display headlines with serif supporting text, glass top bar and floating side panel (active item = ink pill), pill buttons (ink primary that sweeps to the brand gradient), 22px panels, editorial stat numbers, inset-accent notices.
+- **Enhancer** (`enhance()` in `app.js`, runs after every `render()`): section eyebrow above each page title, a sliding indicator behind the active tab, and panels that rise into view (only elements marked `rv-wait`, with a 1.6 s fail-safe — content can't get stuck hidden).
+- **Dashboard hero:** greeting headline, photo with glass chips (live next dose, emergency card).
+- **Maps v2** (`views/_map.js`): style switcher (streets / light / dark / satellite, remembered), locate-me, full screen, legend; type-coloured pins; diff-based clustering (no plugin; open popups survive redraws); glass popups with Directions / Call; list ↔ map "Show on map". Health map tabs have legends.

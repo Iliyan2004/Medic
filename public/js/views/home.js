@@ -30,21 +30,15 @@ export default async function home({ view, parts }) {
   const u = state.user;
   render(view, html`
     <section class="stack">
-      <div class="hero">
-        <div>
-          <span class="eyebrow">Built for Pakistan</span>
-          <h1>${u ? `Assalam-o-Alaikum, ${u.name.split(' ')[0]}` : 'Your health, in one place'}</h1>
-          <p>Medicines, insurance, support, hospitals and your record — simple and secure.</p>
-          ${u ? '' : html`<div class="cta"><a class="btn" href="#/login">Sign in</a><a class="btn ghost" href="#/register">Create account</a></div>`}
+      <div class="dash-hero">
+        <div class="greet">
+          <h1><em>Assalam-o-Alaikum,</em><br>${u ? u.name.split(' ')[0] : 'welcome'}</h1>
+          <p>${new Date().toLocaleDateString('en-PK', { weekday: 'long', day: 'numeric', month: 'long' })} · medicines, care and your family, in one place.</p>
         </div>
-        <div class="scene" aria-hidden="true">
-          <div class="stage">
-            <div class="plate"></div>
-            <svg class="pulse-line" viewBox="0 0 400 60" preserveAspectRatio="none"><path d="M0 30 H120 L140 10 L165 52 L185 4 L205 44 L222 30 H400"/></svg>
-            <div class="cross"><i></i><i></i></div>
-            <div class="orb o1">💊</div>
-            <div class="orb o4">🚑</div>
-          </div>
+        <div class="dash-photo">
+          ${state.lowData ? '' : html`<img src="/img/landing/doctor-hijab.webp" alt="" decoding="async">`}
+          <div class="chip-glass" style="left:16px;top:16px" id="chip-dose"><span class="ic">⏰</span><span>My care<small>Doses, labs & appointments</small></span></div>
+          <a class="chip-glass" style="right:16px;bottom:16px;animation-delay:-2s;text-decoration:none" href="#/card"><span class="ic">🆘</span><span>Emergency card<small>For paramedics</small></span></a>
         </div>
       </div>
 
@@ -83,6 +77,9 @@ export default async function home({ view, parts }) {
       if (!list.length || !view.isConnected) return;
       const { doseRows, logDose } = await import('./care.js');
       const pending = list.flatMap((s) => s.today).filter((d) => !d.status).length;
+      const next = list.flatMap((s) => s.today.map((d) => ({ ...d, name: s.name }))).filter((d) => !d.status).sort((a, b) => a.time.localeCompare(b.time))[0];
+      const chip = view.querySelector('#chip-dose');
+      if (chip && next) chip.innerHTML = String(html`<span class="ic">⏰</span><span>Next: ${next.name}<small>${next.time} · ${pending} to take today</small></span>`);
       const box = document.createElement('div');
       box.className = 'card';
       box.style.animation = 'none'; // arrives after the first paint — no entrance fade (it could stick at opacity 0)

@@ -44,6 +44,7 @@ async function disease(view, params, mapBox, initMap) {
   view.querySelector('#dsel').addEventListener('change', (e) => { location.hash = `#/geo?d=${e.target.value}`; });
   const m = await initMap();
   if (!m) return;
+  m.setLegend([['#dc2626', 'Rising'], ['#d97706', 'Watch'], ['#0d9488', 'Normal'], ['#94a3b8', 'Circle size = cases (8 weeks)']], d.disease.name);
   const max = Math.max(1, ...d.cities.map((c) => (typeof c.total === 'number' ? c.total : 3)));
   for (const c of d.cities) {
     const n = typeof c.total === 'number' ? c.total : 3;
@@ -76,6 +77,7 @@ async function access(view, mapBox, initMap) {
     ${more('About this data', html`<p class="small">Uses every facility Sehatyab knows about: licence-verified places plus ${(a.totals.facilities - a.totals.verified).toLocaleString()} community-mapped places from Healthsites.io / OpenStreetMap (© OpenStreetMap contributors, ODbL). Community-mapped places may be missing, closed or misplaced. “Verified ER” counts only Sehatyab-verified 24/7 emergency hospitals, the only ones ambulances are sent to. Most hospitals run their own lab and blood bank, which the open map rarely lists separately, so a missing standalone lab or blood bank only counts as a gap where there are fewer than 3 hospitals nearby.</p>`)}`);
   const m = await initMap();
   if (!m) return;
+  m.setLegend([['#14b8a6', 'Within 10 km of a verified hospital'], ['#64748b', 'Within 10 km of a mapped hospital'], ['#16a34a', 'City: covered'], ['#d97706', 'City: 1 gap'], ['#dc2626', 'City: 2+ gaps']], 'Access');
   const layer = m.L.layerGroup().addTo(m.map);
   const draw = () => {
     layer.clearLayers();
@@ -112,6 +114,7 @@ async function medicines(view, mapBox, initMap) {
     ${more('About this data', html`<p class="small">Calculated from the live stock of Sehatyab partner pharmacies (${s.essentials} medicines flagged as essential, from DRAP’s price-controlled essential list in the catalogue). It covers partner pharmacies only, not every shop in the city. In the demo, pharmacies and stock are fictional.</p>`)}`);
   const m = await initMap();
   if (!m) return;
+  m.setLegend([['#16a34a', '90%+ in stock'], ['#d97706', '70–89%'], ['#dc2626', 'Under 70%']], 'Essential medicines');
   for (const c of s.cities) {
     m.L.circleMarker([c.lat, c.lng], { radius: 14, color: '#fff', weight: 2, fillColor: color(c.availability_pct), fillOpacity: 0.85 })
       .bindPopup(`<b>${esc(c.city)}</b><br>${c.availability_pct}% of essential medicines in stock<br>${c.stock_outs.length} out of stock`).addTo(m.map);
