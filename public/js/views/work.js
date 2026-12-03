@@ -1,5 +1,5 @@
 // Staff workspaces: doctor, pharmacist, insurer, dispatcher, facility admin, programme officer, platform admin.
-import { html, render, state, api, pkr, when, tag, tabs, onSubmit, actions, toast, needLogin, statusTag, loading, poll, esc, more, peek } from './_shared.js';
+import { html, render, state, api, pkr, when, tag, tabs, onSubmit, actions, toast, needLogin, statusTag, loading, poll, esc, more, peek, mapsOff, lowDataMapNotice } from './_shared.js';
 import { recordList } from './records.js';
 import { ppp as pppView } from './support.js';
 import { showRxPhotos } from './pharmacy.js';
@@ -240,10 +240,10 @@ async function dispatch(view) {
   render(view, html`<div class="page-head"><div><h1>Dispatch board</h1><p class="muted">All fleets — government, charity and private — on one board. Vehicle positions would come from GPS trackers; here a simulator moves them.</p></div>
     <label class="check"><input type="checkbox" id="auto"> Auto-simulate movement</label></div>
     <div id="stats"></div>
-    <div class="grid-2"><div>${state.lowData ? '' : html`<div id="map" class="map"></div>`}</div><div id="active"></div></div>
+    <div class="grid-2"><div>${mapsOff() ? lowDataMapNotice('The fleet map') : html`<div id="map" class="map"></div>`}</div><div id="active"></div></div>
     <div id="fleet"></div>`);
   let mapObj = null, layer = null;
-  if (!state.lowData) { mapObj = await makeMap(view.querySelector('#map'), [27.5, 69.5], 5); layer = mapObj.L.layerGroup().addTo(mapObj.map); }
+  if (!mapsOff()) { mapObj = await makeMap(view.querySelector('#map'), [27.5, 69.5], 5); layer = mapObj.L.layerGroup().addTo(mapObj.map); }
   let first = true;
   async function load() {
     const b = await api('/emergency/board');

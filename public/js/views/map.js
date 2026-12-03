@@ -1,4 +1,4 @@
-import { html, render, state, api, when, tag, onSubmit, toast, loading, esc, peek } from './_shared.js';
+import { html, render, state, api, when, tag, onSubmit, toast, loading, esc, peek, mapsOff, lowDataMapNotice } from './_shared.js';
 import { makeMap, COLORS, ICONS, pin, clusterLayer } from './_map.js';
 
 const TYPES = [['', 'All'], ['hospital', 'Hospitals'], ['clinic', 'Clinics'], ['bhu', 'BHUs'], ['rhc', 'RHCs'], ['lab', 'Labs'], ['blood_bank', 'Blood banks'], ['camp', 'Health camps']];
@@ -30,7 +30,7 @@ export default async function mapView({ view, params }) {
       </div></details>
     </form>
     <div id="add"></div>
-    ${state.lowData ? html`<div class="notice notice-warn small">Low-data mode: map tiles are off. Showing a list.</div>` : html`<div id="map" class="map" role="region" aria-label="Map of facilities"></div>`}
+    ${mapsOff() ? lowDataMapNotice('The map') : html`<div id="map" class="map" role="region" aria-label="Map of facilities"></div>`}
     <div id="list" style="margin-top:16px">${loading()}</div>`);
 
   api('/facilities/cities').then((cities) => {
@@ -38,7 +38,7 @@ export default async function mapView({ view, params }) {
   });
 
   let mapObj = null, layer = null, pickMarker = null, cluster = null, current = [];
-  if (!state.lowData) {
+  if (!mapsOff()) {
     mapObj = await makeMap(view.querySelector('#map'), undefined, undefined, { legendTitle: 'Legend',
       legend: [[COLORS.hospital, 'Hospital'], [COLORS.clinic, 'Clinic / BHU'], [COLORS.lab, 'Lab'], [COLORS.blood_bank, 'Blood bank'], [COLORS.camp, 'Health camp'], ['#94a3b8', 'Faded = not verified']] });
     layer = mapObj.L.layerGroup().addTo(mapObj.map);

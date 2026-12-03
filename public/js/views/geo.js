@@ -1,6 +1,6 @@
 // Health map: disease burden, facility access and medicine supply by city.
 // Aggregates only (no individual locations); small counts shown as "<5".
-import { html, render, state, api, tabs, tag, loading, more, peek, sparkline, esc } from './_shared.js';
+import { html, render, state, api, tabs, tag, loading, more, peek, sparkline, esc, mapsOff, lowDataMapNotice } from './_shared.js';
 import { makeMap } from './_map.js';
 
 const TABS = () => tabs([['#/geo', 'Disease'], ['#/geo/access', 'Access to care'], ['#/geo/medicines', 'Medicine supply']], location.hash.split('?')[0] || '#/geo');
@@ -10,8 +10,8 @@ export default async function geo({ view, parts, params }) {
   const sub = parts[1] || 'disease';
   render(view, html`${TABS()}${loading()}`);
   let mapObj = null;
-  const mapBox = () => (state.lowData ? html`<div class="notice notice-warn small">Low-data mode: map is off — showing the table.</div>` : html`<div id="gmap" class="map"></div>`);
-  const initMap = async (center = [30.3753, 69.3451], zoom = 5) => { if (!state.lowData) mapObj = await makeMap(view.querySelector('#gmap'), center, zoom); return mapObj; };
+  const mapBox = () => (mapsOff() ? lowDataMapNotice('The map') : html`<div id="gmap" class="map"></div>`);
+  const initMap = async (center = [30.3753, 69.3451], zoom = 5) => { if (!mapsOff()) mapObj = await makeMap(view.querySelector('#gmap'), center, zoom); return mapObj; };
 
   if (sub === 'access') await access(view, mapBox, initMap);
   else if (sub === 'medicines') await medicines(view, mapBox, initMap);
@@ -66,7 +66,7 @@ async function access(view, mapBox, initMap) {
       <div class="stat"><div class="v">${a.totals.facilities.toLocaleString()}</div><div class="l">Facilities mapped</div></div>
       <div class="stat"><div class="v" style="color:${withGaps.length ? 'var(--warn)' : 'inherit'}">${withGaps.length}</div><div class="l">Cities with a gap</div></div>
     </div>
-    ${state.lowData ? '' : html`<div class="row" style="margin-bottom:8px"><label class="check"><input type="checkbox" id="eronly"> 24/7 ER only</label>
+    ${mapsOff() ? '' : html`<div class="row" style="margin-bottom:8px"><label class="check"><input type="checkbox" id="eronly"> 24/7 ER only</label>
       <label class="check"><input type="checkbox" id="veronly"> Verified only</label><span class="tiny muted">Shaded = within 10 km of a hospital. Unshaded areas are coverage gaps.</span></div>`}
     ${mapBox()}
     <div class="card" style="margin-top:16px"><h2>By city</h2><div class="table-wrap"><table><thead><tr><th>City</th><th class="right">Hospitals ≤10 km</th><th class="right">Verified ER</th><th class="right">Lab</th><th class="right">Blood bank</th><th>Gaps</th></tr></thead><tbody>

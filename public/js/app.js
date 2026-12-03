@@ -30,6 +30,25 @@ export const state = {
   saveCart() { store.set('sy.cart', this.cart); updateCartBadge(); },
   actAs: store.get('sy.actAs'), // { id, name } when managing a family member's care
 };
+/** Maps are skipped in low-data mode — unless the visitor chose "show maps" for this session. */
+export const mapsOff = () => !!state.lowData && !state.mapsThisSession;
+/** The notice shown instead of a map, with a way out (never a dead end). */
+export function lowDataMapNotice(what = 'Map') {
+  return html`<div class="notice notice-warn ld-notice">
+    <div><b>⚡ Low-data mode is on</b> — ${what} is hidden to save mobile data.</div>
+    <div class="row" style="margin-top:10px">
+      <button class="btn btn-sm btn-primary" type="button" data-maps-once>🗺️ Show maps this session</button>
+      <button class="btn btn-sm" type="button" data-ld-off>Turn off low-data mode</button>
+    </div></div>`;
+}
+document.addEventListener('click', (e) => {
+  const once = e.target.closest('[data-maps-once]'), off = e.target.closest('[data-ld-off]');
+  if (!once && !off) return;
+  e.preventDefault();
+  if (once) { state.mapsThisSession = true; toast('Showing maps until you close the app'); }
+  if (off) { state.lowData = false; store.set('sy.lowData', false); toast(t('low_data_off')); }
+  route();
+});
 export function setActAs(member) {
   state.actAs = member ? { id: member.id, name: member.name } : null;
   if (member) store.set('sy.actAs', state.actAs); else store.del('sy.actAs');
@@ -256,7 +275,7 @@ function renderChrome() {
   document.documentElement.classList.toggle('low-data', !!state.lowData);
   const ld = document.getElementById('lowdata-toggle');
   ld.setAttribute('aria-pressed', String(!!state.lowData));
-  ld.title = t('low_data');
+  ld.title = state.lowData ? 'Low-data mode is ON — maps and photos are skipped. Tap to turn off.' : 'Low-data mode: skip maps and photos to save mobile data';
   document.getElementById('notif-link').hidden = !state.user;
   const pill = document.getElementById('actas-pill');
   pill.hidden = !(state.user && state.actAs);

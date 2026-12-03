@@ -1,4 +1,4 @@
-import { html, render, state, api, t, pkr, when, tag, actions, toast, go, poll, statusTag, esc, peek } from './_shared.js';
+import { html, render, state, api, t, pkr, when, tag, actions, toast, go, poll, statusTag, esc, peek, mapsOff, lowDataMapNotice } from './_shared.js';
 import { makeMap, COLORS, route } from './_map.js';
 
 const CITIES = { Karachi: [24.8607, 67.0011], Lahore: [31.5204, 74.3587], Islamabad: [33.6844, 73.0479], Peshawar: [34.0151, 71.5249], Quetta: [30.1798, 66.975] };
@@ -28,7 +28,7 @@ async function requestForm(view) {
         <div class="field"><label>Where are you?</label>
           <div class="row"><button class="btn btn-primary" type="button" id="geo">📍 ${t('share_location')}</button>
             <select id="cityPick" style="width:auto" aria-label="Or pick city"><option value="">…or pick a city</option>${Object.keys(CITIES).map((c) => html`<option>${c}</option>`)}</select></div>
-          <div id="locText" class="small muted" style="margin-top:6px">${state.lowData ? 'Low-data mode: map is off.' : 'You can also tap the map.'}</div></div>
+          <div id="locText" class="small muted" style="margin-top:6px">${mapsOff() ? 'Pick a city or share your location.' : 'You can also tap the map.'}</div></div>
         <fieldset class="field" style="border:0;padding:0;margin:0 0 12px"><legend><b>${t('severity')}</b></legend>
           ${[1, 2, 3, 4].map((s) => html`<label class="check"><input type="radio" name="severity" value="${s}" ${s === 2 ? 'checked' : ''}> ${t('sev_' + s)}</label>`)}</fieldset>
         <div class="field"><label for="ph">${t('contact_phone')}</label><input id="ph" name="contact_phone" inputmode="tel" value="${state.user?.phone || ''}" required></div>
@@ -40,14 +40,14 @@ async function requestForm(view) {
         <button class="btn btn-danger btn-block" type="submit" id="go" disabled>${t('request_ambulance')}</button>
         <p class="tiny muted" style="margin-top:8px">No account needed. Fastest ambulance from any service.</p>
       </form>
-      <div>${state.lowData ? '' : html`<div id="map" class="map"></div>`}<div id="mine"></div></div>
+      <div>${mapsOff() ? lowDataMapNotice('The map') : html`<div id="map" class="map"></div>`}<div id="mine"></div></div>
     </div>`);
 
   const form = view.querySelector('#f');
   import('../tools.js').then((m) => m.voiceInput(view, '#cp'));
   if (state.user?.role === 'patient') view.querySelector('#mine').insertAdjacentHTML('beforebegin', '<a class="btn btn-block" href="#/card" style="margin-top:12px">🆘 Show my emergency card to the crew</a>');
   let mapObj = null, marker = null;
-  if (!state.lowData) {
+  if (!mapsOff()) {
     mapObj = await makeMap(view.querySelector('#map'), [30.3753, 69.3451], 5);
     mapObj.map.on('click', (e) => setLoc(e.latlng.lat, e.latlng.lng, 'Map pin'));
   }
@@ -112,9 +112,9 @@ async function track(view, id) {
   const get = () => api(`/emergency/${id}${tok ? `?token=${encodeURIComponent(tok)}` : ''}`);
   let e = await get();
   render(view, html`<h1>${t('ambulance_coming')}</h1>${callBar()}
-    <div class="grid-2"><div id="info"></div><div>${state.lowData ? '' : html`<div id="map" class="map"></div>`}</div></div>`);
+    <div class="grid-2"><div id="info"></div><div>${mapsOff() ? lowDataMapNotice('The live map') : html`<div id="map" class="map"></div>`}</div></div>`);
   let mapObj = null, layer = null, lastRouteKey = '';
-  if (!state.lowData) { mapObj = await makeMap(view.querySelector('#map'), [e.lat, e.lng], 13); layer = mapObj.L.layerGroup().addTo(mapObj.map); }
+  if (!mapsOff()) { mapObj = await makeMap(view.querySelector('#map'), [e.lat, e.lng], 13); layer = mapObj.L.layerGroup().addTo(mapObj.map); }
 
   async function draw() {
     const info = view.querySelector('#info');

@@ -708,3 +708,9 @@ body.sy-map-full { overflow: hidden; }
 /* Places that intentionally hide their scroll bar stay hidden */
 .tabs::-webkit-scrollbar, .lp-marquee::-webkit-scrollbar { display: none; }
 @media (max-width: 800px) { .sidenav::-webkit-scrollbar { display: none; } }
+
+/* Low-data toggle: obvious when on, so nobody is stuck wondering why maps and photos are missing */
+#lowdata-toggle[aria-pressed="true"] { background: var(--sun); color: var(--sun-ink); box-shadow: none; padding-inline: 12px; }
+#lowdata-toggle[aria-pressed="true"]::after { content: " Low data"; font: 650 .8rem/1 var(--f-display); margin-inline-start: 4px; }
+@media (max-width: 480px) { #lowdata-toggle[aria-pressed="true"]::after { content: ""; } }
+.ld-notice { display: grid; gap: 2px; }
